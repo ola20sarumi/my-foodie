@@ -26,7 +26,7 @@ function App() {
         if (ignore) return;
         setRecipes(data.hits);
         setMessage(data.hits.length ? "" : `No recipes found for "${query}".`);
-      } catch (error) {
+      } catch {
         if (ignore) return;
         setMessage("Sorry, recipes couldn't be loaded. Please try again later.");
       }

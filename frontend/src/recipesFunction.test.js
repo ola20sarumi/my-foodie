@@ -1,4 +1,4 @@
-import { handler } from "../netlify/functions/recipes";
+import { handler } from "../netlify/functions/recipes.mjs";
 
 const originalFetch = global.fetch;
 const originalEnv = process.env;
@@ -6,19 +6,19 @@ const search = (q) =>
   handler({ httpMethod: "GET", queryStringParameters: { q } });
 
 beforeEach(() => {
-  jest.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
   process.env = {
     ...originalEnv,
     EDAMAM_APP_ID: "test-id",
     EDAMAM_APP_KEY: "test-key",
   };
-  global.fetch = jest.fn();
+  global.fetch = vi.fn();
 });
 
 afterEach(() => {
   global.fetch = originalFetch;
   process.env = originalEnv;
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 test("returns recipes without exposing the API key", async () => {

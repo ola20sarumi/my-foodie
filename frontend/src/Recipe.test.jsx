@@ -35,7 +35,7 @@ test("ignores links that aren't web addresses", () => {
 });
 
 test("opens and closes an ingredient list that doesn't fit", () => {
-  const height = jest
+  const height = vi
     .spyOn(Element.prototype, "scrollHeight", "get")
     .mockReturnValue(500);
   const { getByText } = show({ ingredients: [{ text: "salt" }, { text: "rice" }] });

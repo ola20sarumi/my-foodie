@@ -25,8 +25,8 @@ const results = {
 const originalFetch = global.fetch;
 
 beforeEach(() => {
-  jest.spyOn(console, "log").mockImplementation(() => {});
-  global.fetch = jest.fn((url) => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  global.fetch = vi.fn((url) => {
     const query = new URL(url, "http://localhost").searchParams.get("q");
     return Promise.resolve({
       ok: true,
@@ -37,7 +37,7 @@ beforeEach(() => {
 
 afterEach(() => {
   global.fetch = originalFetch;
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 test("shows chicken recipes when the app opens", async () => {
