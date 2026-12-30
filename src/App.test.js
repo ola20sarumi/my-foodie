@@ -6,7 +6,8 @@ const recipe = (id, label, ingredient) => ({
   recipe: {
     uri: `recipe_${id}`,
     label,
-    calories: 500.4,
+    calories: 1001,
+    servings: 2,
     image: `${id}.jpg`,
     ingredients: [{ text: ingredient }],
   },
@@ -44,7 +45,7 @@ test("shows chicken recipes when the app opens", async () => {
 
   expect(await findAllByText("Teriyaki Chicken")).toHaveLength(2);
   expect(getByText("2 chicken thighs")).toBeInTheDocument();
-  expect(getAllByText("500 calories")).toHaveLength(2);
+  expect(getAllByText("501 calories per serving")).toHaveLength(2);
   expect(getAllByAltText("Teriyaki Chicken")).toHaveLength(2);
 });
 

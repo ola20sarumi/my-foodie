@@ -32,6 +32,7 @@ test("returns recipes without exposing the API key", async () => {
             uri: "recipe_1",
             label: "Mac & Cheese",
             calories: 500,
+            yield: 4,
             image: "1.jpg",
             ingredients: [{ text: "pasta", weight: 100 }],
             source: "not needed",
@@ -52,6 +53,7 @@ test("returns recipes without exposing the API key", async () => {
     uri: "recipe_1",
     label: "Mac & Cheese",
     calories: 500,
+    servings: 4,
     image: "1.jpg",
     ingredients: [{ text: "pasta" }],
   });

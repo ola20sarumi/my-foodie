@@ -47,6 +47,7 @@ exports.handler = async (event) => {
         uri: recipe.uri,
         label: recipe.label,
         calories: recipe.calories,
+        servings: recipe.yield,
         image: recipe.image,
         ingredients: recipe.ingredients.map(({ text }) => ({ text })),
       },
