@@ -8,7 +8,7 @@ const reply = (statusCode, body) => ({
   body: JSON.stringify(body),
 });
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (event.httpMethod !== "GET") {
     return reply(405, { error: "Only GET requests are allowed." });
   }
@@ -55,7 +55,7 @@ exports.handler = async (event) => {
       },
     }));
     return reply(200, { hits });
-  } catch (error) {
+  } catch {
     console.error("Could not get recipes from Edamam.");
     return reply(502, { error: "The recipe service is unavailable." });
   }

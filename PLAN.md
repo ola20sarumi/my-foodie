@@ -1,6 +1,6 @@
 # Plan: My Foodie as an AI meal-planning assistant
 
-Status: Phase 1 is finished on the local branch `phase-1-fix-bugs`. Phases 2 to 9 are proposals. External facts were checked on 30 December 2026.
+Status: Phase 1 is merged. Phase 2 is finished on the branch `phase-2-vite-typescript`. Phases 3 to 9 are proposals. External facts were checked on 30 December 2026.
 
 ## 1. What we are building
 
@@ -188,12 +188,12 @@ The Netlify function stays for now, because it keeps the key out of the browser.
 **Done when:** tests cover loading, empty, failed and successful searches, plus special characters such as `mac & cheese`.
 **Interview point:** fix known problems before adding features, so new bugs are clearly new.
 
-### Phase 2: Move to Vite and TypeScript
+### Phase 2: Move to Vite and TypeScript (done)
 
 First commit only moves files into `frontend/` with `git mv`. Later commits swap the build tool, upgrade React and convert to TypeScript.
 
 **Done when:** the app behaves the same, type checking passes and the Phase 1 tests pass on Vitest.
-**Interview point:** separating moves from edits lets `git log --follow` trace files back to 2020.
+**Interview point:** separating moves from edits lets `git log --follow` trace files back to 2020. TypeScript also catches the `calorories` typo that hid calories from 2020 to 2026.
 
 ### Phase 3: Backend, demo data, checker and planner
 

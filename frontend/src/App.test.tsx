@@ -1,8 +1,8 @@
-import React from "react";
 import { render, fireEvent } from "@testing-library/react";
 import App from "./App";
+import type { RecipesResponse } from "./types";
 
-const recipe = (id, label, ingredient) => ({
+const recipe = (id: number, label: string, ingredient: string) => ({
   recipe: {
     uri: `recipe_${id}`,
     label,
@@ -14,7 +14,7 @@ const recipe = (id, label, ingredient) => ({
 });
 
 // Two chicken recipes share a title, as happens in real API results.
-const results = {
+const results: Record<string, RecipesResponse["hits"]> = {
   chicken: [
     recipe(1, "Teriyaki Chicken", "2 chicken thighs"),
     recipe(2, "Teriyaki Chicken", "1 whole chicken"),
@@ -22,22 +22,21 @@ const results = {
   pasta: [recipe(3, "Homemade Pasta", "2 cups flour")],
 };
 
-const originalFetch = global.fetch;
+const fetchMock = vi.fn();
 
 beforeEach(() => {
-  jest.spyOn(console, "log").mockImplementation(() => {});
-  global.fetch = jest.fn((url) => {
+  vi.stubGlobal("fetch", fetchMock);
+  fetchMock.mockReset().mockImplementation((url: string) => {
     const query = new URL(url, "http://localhost").searchParams.get("q");
     return Promise.resolve({
       ok: true,
-      json: () => Promise.resolve({ hits: results[query] || [] }),
+      json: () => Promise.resolve({ hits: results[query ?? ""] ?? [] }),
     });
   });
 });
 
 afterEach(() => {
-  global.fetch = originalFetch;
-  jest.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 test("shows chicken recipes when the app opens", async () => {
@@ -61,11 +60,11 @@ test("replaces the old recipes with the new search results", async () => {
   expect(await findByText("Homemade Pasta")).toBeInTheDocument();
   expect(getByText("2 cups flour")).toBeInTheDocument();
   expect(queryByText("Teriyaki Chicken")).not.toBeInTheDocument();
-  expect(getByRole("textbox").value).toBe("");
+  expect(getByRole("textbox")).toHaveValue("");
 });
 
 test("shows a message when recipes can't be loaded", async () => {
-  global.fetch.mockResolvedValue({ ok: false, status: 502 });
+  fetchMock.mockResolvedValue({ ok: false, status: 502 });
   const { findByText } = render(<App />);
 
   expect(await findByText(/couldn't be loaded/)).toBeInTheDocument();
@@ -80,7 +79,7 @@ test("shows a loading message until recipes arrive", async () => {
 });
 
 test("says so when nothing is found", async () => {
-  global.fetch.mockResolvedValue({
+  fetchMock.mockResolvedValue({
     ok: true,
     json: () => Promise.resolve({ hits: [] }),
   });
@@ -97,7 +96,7 @@ test("sends special characters in a search correctly", async () => {
   fireEvent.click(getByText("Search"));
 
   await findByText('No recipes found for "mac & cheese".');
-  expect(global.fetch).toHaveBeenLastCalledWith(
+  expect(fetchMock).toHaveBeenLastCalledWith(
     "/api/recipes?q=mac%20%26%20cheese"
   );
 });

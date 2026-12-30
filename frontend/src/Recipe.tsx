@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import style from "./recipe.module.css";
+import type { RecipeData } from "./types";
 
-const Recipe = ({ title, calories, servings, image, ingredients, source, url }) => {
-  const listRef = useRef(null);
+type RecipeProps = Omit<RecipeData, "uri" | "label"> & { title: string };
+
+const Recipe = ({ title, calories, servings, image, ingredients, source, url }: RecipeProps) => {
+  const listRef = useRef<HTMLOListElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [listIsCut, setListIsCut] = useState(false);
 
@@ -11,6 +14,7 @@ const Recipe = ({ title, calories, servings, image, ingredients, source, url }) 
     if (expanded) return;
     const checkList = () => {
       const list = listRef.current;
+      if (!list) return;
       setListIsCut(list.scrollHeight > list.clientHeight + 1);
     };
     checkList();
@@ -20,7 +24,7 @@ const Recipe = ({ title, calories, servings, image, ingredients, source, url }) 
 
   // Edamam gives calories for the whole recipe, not for one serving.
   const caloriesText =
-    calories >= 0 && servings > 0
+    calories !== undefined && servings
       ? `${Math.round(calories / servings)} calories per serving`
       : "Calories not available";
 
@@ -46,7 +50,7 @@ const Recipe = ({ title, calories, servings, image, ingredients, source, url }) 
       )}
       <p className={style.calories}>{caloriesText}</p>
       <img className={style.image} src={image} alt={title} />
-      {/^https?:\/\//.test(url) && (
+      {/^https?:\/\//.test(url ?? "") && (
         <a
           className={style.source}
           href={url}

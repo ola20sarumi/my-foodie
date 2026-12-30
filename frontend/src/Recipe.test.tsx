@@ -1,8 +1,8 @@
-import React from "react";
+import type { ComponentProps } from "react";
 import { fireEvent, render } from "@testing-library/react";
 import Recipe from "./Recipe";
 
-const show = (props) =>
+const show = (props: Partial<ComponentProps<typeof Recipe>>) =>
   render(
     <Recipe title="Soup" image="soup.jpg" ingredients={[]} {...props} />
   );
@@ -35,7 +35,7 @@ test("ignores links that aren't web addresses", () => {
 });
 
 test("opens and closes an ingredient list that doesn't fit", () => {
-  const height = jest
+  const height = vi
     .spyOn(Element.prototype, "scrollHeight", "get")
     .mockReturnValue(500);
   const { getByText } = show({ ingredients: [{ text: "salt" }, { text: "rice" }] });

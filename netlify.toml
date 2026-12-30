@@ -1,12 +1,11 @@
 [build]
+  base = "frontend"
   command = "npm run build"
-  publish = "build"
+  publish = "dist"
   functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
-  # Create React App 3 needs this on Node 17 or newer.
-  NODE_OPTIONS = "--openssl-legacy-provider"
 
 [[redirects]]
   from = "/api/recipes"
