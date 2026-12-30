@@ -5,6 +5,8 @@ description = "Checks recipes against a user's filters and builds a meal plan"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.170.8",
+    "httpx2>=2.18.4",
+    "pydantic-settings>=2.16.4",
     "uvicorn>=0.58.0",
 ]
 
@@ -21,7 +23,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.4",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",

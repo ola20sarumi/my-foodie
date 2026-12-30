@@ -54,3 +54,13 @@ def test_an_impossible_request_explains_itself():
 @pytest.mark.parametrize("body", [{"recipe_count": 99}, {"max_calorie": 600}, []])
 def test_bad_requests_are_refused(body):
     assert client.post("/api/plans", json=body).status_code == 422
+
+
+def test_the_server_checks_its_settings_when_it_starts(monkeypatch):
+    def broken():
+        raise ValueError("EDAMAM_APP_KEY is empty")
+
+    monkeypatch.setattr("app.main.get_recipe_source", broken)
+
+    with pytest.raises(ValueError, match="is empty"), TestClient(app):
+        pass

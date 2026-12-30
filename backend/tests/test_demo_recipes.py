@@ -9,6 +9,7 @@ from app.ingredients import find_allergen
 from app.models import Allergen, Diet, Filters, Meal
 from app.planner import build_plan
 from app.recipes import DemoRecipes
+from app.settings import SourceName
 
 RECIPES = {recipe.id: recipe for recipe in DemoRecipes().all}
 
@@ -60,7 +61,7 @@ def test_plans_keep_their_promises_for_many_filter_combinations():
             max_minutes=minutes,
             recipe_count=5,
         )
-        plan = build_plan(RECIPES.values(), filters, "demo")
+        plan = build_plan(RECIPES.values(), filters, SourceName.DEMO)
         titles = [p.recipe.title for p in plan.recipes]
         assert len(titles) == len(set(titles)) <= 5
         for recipe in (p.recipe for p in plan.recipes):
