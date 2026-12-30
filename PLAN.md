@@ -1,6 +1,6 @@
 # Plan: My Foodie as an AI meal-planning assistant
 
-Status: proposal, nothing here is built yet. External facts were checked on 30 December 2026.
+Status: Phase 1 is finished on the local branch `phase-1-fix-bugs`. Phases 2 to 9 are proposals. External facts were checked on 30 December 2026.
 
 ## 1. What we are building
 
@@ -17,7 +17,7 @@ A user types something like:
 
 **Not in version 1:** user accounts, saved plans, shopping lists, chat history, medical advice.
 
-## 2. Where the repo is today
+## 2. Where the repo was before Phase 1
 
 React 16 on Create React App 3.4.1, in JavaScript. There is no backend, Docker or CI.
 
@@ -179,7 +179,7 @@ The evaluation in Phase 6 decides the default. **Interview point:** "I measured 
 
 Each phase is a separate branch with small commits, and leaves the app working. I stop after each one for your review.
 
-### Phase 1: Fix the existing bugs
+### Phase 1: Fix the existing bugs (done)
 
 Commit the finished fixes in small, separate commits. Then add the loading state, alt text, Edamam badge, source links, "calories per serving" and page title.
 

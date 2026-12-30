@@ -1,19 +1,23 @@
 # My Foodie
 
-A recipe search app built with React. Type in an ingredient or a dish, and it shows matching recipes with their ingredients, calories and a photo, using the [Edamam Recipe Search API](https://developer.edamam.com/edamam-recipe-api).
+A recipe search app built with React. Type in an ingredient or a dish, and it shows matching recipes with their ingredients, calories per serving, a photo and a link to the original, using the [Edamam Recipe Search API](https://developer.edamam.com/edamam-recipe-api).
 
 ![My Foodie showing search results for pasta](docs/screenshot.png)
 
 ## Features
 
 - Search recipes by ingredient or dish
-- See the ingredient list, total calories and a photo for each recipe
+- See the ingredients, calories per serving and a photo for each recipe
+- Follow a link to the full recipe on the site it came from
+- Clear messages while loading, when nothing is found or when recipes can't be loaded
+- Keeps the API key on the server, out of the browser
 - Starts with a set of chicken recipes, so there is something to browse right away
 
 ## Built with
 
 - React 16 with hooks (`useState`, `useEffect`)
 - CSS Modules
+- A Netlify serverless function that calls the Edamam API
 - Create React App
 - Jest and React Testing Library
 
@@ -55,8 +59,12 @@ $env:NODE_OPTIONS="--openssl-legacy-provider"
 npm test
 ```
 
-The tests use a fake API response, so they don't need an API key.
+The tests cover the app and the server function. They use fake API responses, so they don't need an API key.
 
-## A note on the API key
+## How the API key stays private
 
-`.env` keeps the key out of the repository, but Create React App still includes it in the built JavaScript. A public deployment should call Edamam through a small server function that holds the key.
+The app calls `/api/recipes`, a small server function in `netlify/functions/recipes.js`. The function adds the key, asks Edamam for recipes and sends back only the fields the app shows. `npm start` runs the same function locally.
+
+## Deploying
+
+`netlify.toml` has the build settings for [Netlify](https://www.netlify.com). Set `EDAMAM_APP_ID` and `EDAMAM_APP_KEY` as environment variables in the Netlify site settings.
