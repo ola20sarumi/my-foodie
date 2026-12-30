@@ -10,7 +10,7 @@ const Recipe = ({ title, calories, image, ingredients }) => {
           <li key={index}>{ingredient.text}</li>
         ))}
       </ol>
-      <p>{calories}</p>
+      <p>{Math.round(calories)} calories</p>
       <img className={style.image} src={image} alt="" />
     </div>
   );

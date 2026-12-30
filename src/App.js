@@ -50,7 +50,7 @@ function App() {
           <Recipe
             key={recipe.recipe.uri}
             title={recipe.recipe.label}
-            calorories={recipe.recipe.calories}
+            calories={recipe.recipe.calories}
             image={recipe.recipe.image}
             ingredients={recipe.recipe.ingredients}
           />

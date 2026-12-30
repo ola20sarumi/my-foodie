@@ -1,9 +1,62 @@
-import React from 'react';
-import { render } from '@testing-library/react';
-import App from './App';
+import React from "react";
+import { render, fireEvent } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
-  const { getByText } = render(<App />);
-  const linkElement = getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+const recipe = (id, label, ingredient) => ({
+  recipe: {
+    uri: `recipe_${id}`,
+    label,
+    calories: 500.4,
+    image: `${id}.jpg`,
+    ingredients: [{ text: ingredient }],
+  },
+});
+
+// Two chicken recipes share a title, as happens in real API results.
+const results = {
+  chicken: [
+    recipe(1, "Teriyaki Chicken", "2 chicken thighs"),
+    recipe(2, "Teriyaki Chicken", "1 whole chicken"),
+  ],
+  pasta: [recipe(3, "Homemade Pasta", "2 cups flour")],
+};
+
+const originalFetch = global.fetch;
+
+beforeEach(() => {
+  jest.spyOn(console, "log").mockImplementation(() => {});
+  global.fetch = jest.fn((url) => {
+    const query = new URL(url).searchParams.get("q");
+    return Promise.resolve({
+      json: () => Promise.resolve({ hits: results[query] || [] }),
+    });
+  });
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
+  jest.restoreAllMocks();
+});
+
+test("shows chicken recipes when the app opens", async () => {
+  const { findAllByText, getAllByText, getByText } = render(<App />);
+
+  expect(await findAllByText("Teriyaki Chicken")).toHaveLength(2);
+  expect(getByText("2 chicken thighs")).toBeInTheDocument();
+  expect(getAllByText("500 calories")).toHaveLength(2);
+});
+
+test("replaces the old recipes with the new search results", async () => {
+  const { findAllByText, findByText, getByRole, getByText, queryByText } = render(
+    <App />
+  );
+  await findAllByText("Teriyaki Chicken");
+
+  fireEvent.change(getByRole("textbox"), { target: { value: "pasta" } });
+  fireEvent.click(getByText("Search"));
+
+  expect(await findByText("Homemade Pasta")).toBeInTheDocument();
+  expect(getByText("2 cups flour")).toBeInTheDocument();
+  expect(queryByText("Teriyaki Chicken")).not.toBeInTheDocument();
+  expect(getByRole("textbox").value).toBe("");
 });
