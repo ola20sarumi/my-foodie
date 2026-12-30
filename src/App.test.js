@@ -40,11 +40,12 @@ afterEach(() => {
 });
 
 test("shows chicken recipes when the app opens", async () => {
-  const { findAllByText, getAllByText, getByText } = render(<App />);
+  const { findAllByText, getAllByAltText, getAllByText, getByText } = render(<App />);
 
   expect(await findAllByText("Teriyaki Chicken")).toHaveLength(2);
   expect(getByText("2 chicken thighs")).toBeInTheDocument();
   expect(getAllByText("500 calories")).toHaveLength(2);
+  expect(getAllByAltText("Teriyaki Chicken")).toHaveLength(2);
 });
 
 test("replaces the old recipes with the new search results", async () => {
