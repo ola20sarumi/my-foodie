@@ -65,6 +65,11 @@ function App() {
           Search
         </button>
       </form>
+      <div className="credit">
+        <a href="https://developer.edamam.com">
+          <img src={edamamBadge} alt="Powered by Edamam" width="200" />
+        </a>
+      </div>
       <div role="status">
         {(loading || message) && (
           <p className="message">{loading ? "Loading recipes…" : message}</p>
@@ -84,11 +89,6 @@ function App() {
           />
         ))}
       </div>
-      <footer className="credit">
-        <a href="https://developer.edamam.com">
-          <img src={edamamBadge} alt="Powered by Edamam" width="200" />
-        </a>
-      </footer>
     </div>
   );
 }
