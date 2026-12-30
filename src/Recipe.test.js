@@ -18,3 +18,18 @@ test("doesn't guess calories when the servings are missing", () => {
 
   expect(getByText("Calories not available")).toBeInTheDocument();
 });
+
+test("credits and links to the original recipe", () => {
+  const { getByText } = show({ source: "Good Food", url: "https://example.com/soup" });
+
+  expect(getByText("Full recipe at Good Food")).toHaveAttribute(
+    "href",
+    "https://example.com/soup"
+  );
+});
+
+test("ignores links that aren't web addresses", () => {
+  const { queryByRole } = show({ source: "Bad", url: "javascript:alert(1)" });
+
+  expect(queryByRole("link")).toBeNull();
+});

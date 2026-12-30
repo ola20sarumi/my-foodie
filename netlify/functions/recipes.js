@@ -49,6 +49,8 @@ exports.handler = async (event) => {
         calories: recipe.calories,
         servings: recipe.yield,
         image: recipe.image,
+        source: recipe.source,
+        url: recipe.url,
         ingredients: recipe.ingredients.map(({ text }) => ({ text })),
       },
     }));

@@ -1,7 +1,7 @@
 import React from "react";
 import style from "./recipe.module.css";
 
-const Recipe = ({ title, calories, servings, image, ingredients }) => {
+const Recipe = ({ title, calories, servings, image, ingredients, source, url }) => {
   // Edamam gives calories for the whole recipe, not for one serving.
   const caloriesText =
     calories >= 0 && servings > 0
@@ -18,6 +18,16 @@ const Recipe = ({ title, calories, servings, image, ingredients }) => {
       </ol>
       <p className={style.calories}>{caloriesText}</p>
       <img className={style.image} src={image} alt={title} />
+      {/^https?:\/\//.test(url) && (
+        <a
+          className={style.source}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Full recipe at {source || "the original site"}
+        </a>
+      )}
     </div>
   );
 };

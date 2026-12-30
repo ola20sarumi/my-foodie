@@ -101,3 +101,13 @@ test("sends special characters in a search correctly", async () => {
     "/api/recipes?q=mac%20%26%20cheese"
   );
 });
+
+test("shows the Edamam credit", async () => {
+  const { findAllByText, getByAltText } = render(<App />);
+  await findAllByText("Teriyaki Chicken");
+
+  expect(getByAltText("Powered by Edamam").closest("a")).toHaveAttribute(
+    "href",
+    "https://developer.edamam.com"
+  );
+});

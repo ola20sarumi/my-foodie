@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import Recipe from "./Recipe";
+import edamamBadge from "./edamam-badge.svg";
 
 function App() {
   const [recipes, setRecipes] = useState([]);
@@ -77,10 +78,17 @@ function App() {
             calories={recipe.recipe.calories}
             servings={recipe.recipe.servings}
             image={recipe.recipe.image}
+            source={recipe.recipe.source}
+            url={recipe.recipe.url}
             ingredients={recipe.recipe.ingredients}
           />
         ))}
       </div>
+      <footer className="credit">
+        <a href="https://developer.edamam.com">
+          <img src={edamamBadge} alt="Powered by Edamam" width="200" />
+        </a>
+      </footer>
     </div>
   );
 }

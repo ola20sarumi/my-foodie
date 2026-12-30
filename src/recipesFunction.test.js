@@ -35,7 +35,9 @@ test("returns recipes without exposing the API key", async () => {
             yield: 4,
             image: "1.jpg",
             ingredients: [{ text: "pasta", weight: 100 }],
-            source: "not needed",
+            source: "Good Food",
+            url: "https://example.com/mac",
+            totalTime: 20,
           },
         },
       ],
@@ -55,6 +57,8 @@ test("returns recipes without exposing the API key", async () => {
     calories: 500,
     servings: 4,
     image: "1.jpg",
+    source: "Good Food",
+    url: "https://example.com/mac",
     ingredients: [{ text: "pasta" }],
   });
 });
