@@ -28,6 +28,7 @@ beforeEach(() => {
   global.fetch = jest.fn((url) => {
     const query = new URL(url, "http://localhost").searchParams.get("q");
     return Promise.resolve({
+      ok: true,
       json: () => Promise.resolve({ hits: results[query] || [] }),
     });
   });
@@ -59,4 +60,11 @@ test("replaces the old recipes with the new search results", async () => {
   expect(getByText("2 cups flour")).toBeInTheDocument();
   expect(queryByText("Teriyaki Chicken")).not.toBeInTheDocument();
   expect(getByRole("textbox").value).toBe("");
+});
+
+test("shows a message when recipes can't be loaded", async () => {
+  global.fetch.mockResolvedValue({ ok: false, status: 502 });
+  const { findByText } = render(<App />);
+
+  expect(await findByText(/couldn't be loaded/)).toBeInTheDocument();
 });

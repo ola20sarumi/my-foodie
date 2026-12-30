@@ -6,18 +6,35 @@ function App() {
   const [recipes, setRecipes] = useState([]);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(`chicken`);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    getRecipes();
-  }, [query]);
+    let ignore = false;
 
-  const getRecipes = async () => {
-    const response = await fetch(
-      `/api/recipes?q=${encodeURIComponent(query)}`
-    );
-    const data = await response.json();
-    setRecipes(data.hits);
-  };
+    const getRecipes = async () => {
+      try {
+        const response = await fetch(
+          `/api/recipes?q=${encodeURIComponent(query)}`
+        );
+        if (!response.ok) throw new Error("Request failed");
+        const data = await response.json();
+        if (ignore) return;
+        setRecipes(data.hits);
+        setMessage(data.hits.length ? "" : `No recipes found for "${query}".`);
+      } catch (error) {
+        if (ignore) return;
+        setRecipes([]);
+        setMessage("Sorry, recipes couldn't be loaded. Please try again later.");
+      }
+    };
+
+    getRecipes();
+
+    // Ignore a slow response if a newer search has started.
+    return () => {
+      ignore = true;
+    };
+  }, [query]);
 
   const updateSearch = (e) => {
     setSearch(e.target.value);
@@ -25,7 +42,8 @@ function App() {
 
   const getSearch = (e) => {
     e.preventDefault();
-    setQuery(search);
+    if (!search.trim()) return;
+    setQuery(search.trim());
     setSearch(``);
   };
   return (
@@ -36,11 +54,17 @@ function App() {
           type="text"
           value={search}
           onChange={updateSearch}
+          maxLength="100"
         />
         <button className="search-button" type="submit">
           Search
         </button>
       </form>
+      {message && (
+        <p className="message" role="status">
+          {message}
+        </p>
+      )}
       <div className="recipes">
         {recipes.map((recipe) => (
           <Recipe
