@@ -56,6 +56,23 @@ npm run lint       # common mistakes
 
 The tests cover the app and the server function. They use fake API responses, so they don't need an API key.
 
+## The meal-planning backend (in progress)
+
+`backend/` is a Python FastAPI service that checks recipes against a user's filters and builds a meal plan. It currently uses 42 invented recipes, so it needs no API key. The app doesn't use it yet. [PLAN.md](PLAN.md) describes the next steps.
+
+You need [uv](https://docs.astral.sh/uv/). Run these from the `backend` folder:
+
+```bash
+uv run uvicorn app.main:app   # then open http://127.0.0.1:8000/docs
+uv run pytest                 # tests
+uv run ruff check .           # common mistakes
+uv run mypy app               # types
+```
+
+A recipe is only used if it passes every filter. If a recipe doesn't state something, such as its cooking time, that counts as "unknown" and the recipe is left out.
+
+Allergy checks use recipe labels and ingredient names, and can miss things. Always read the full recipe and the food packaging.
+
 ## How the API key stays private
 
 The app calls `/api/recipes`, a small server function in `frontend/netlify/functions/recipes.mjs`. The function adds the key, asks Edamam for recipes and sends back only the fields the app shows. `npm run dev` runs the same function locally.
