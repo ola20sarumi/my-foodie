@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import type { PlannedRecipe } from "./api-types";
 import style from "./recipe.module.css";
-import type { RecipeData } from "./types";
+import placeholder from "./plate.svg";
 
-type RecipeProps = Omit<RecipeData, "uri" | "label"> & { title: string };
-
-const Recipe = ({ title, calories, servings, image, ingredients, source, url }: RecipeProps) => {
+const Recipe = ({ meal, recipe, calories_per_serving, checks }: PlannedRecipe) => {
+  const { title, ingredients, minutes, image, publisher, url } = recipe;
   const listRef = useRef<HTMLOListElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [listIsCut, setListIsCut] = useState(false);
@@ -22,18 +22,20 @@ const Recipe = ({ title, calories, servings, image, ingredients, source, url }: 
     return () => window.removeEventListener("resize", checkList);
   }, [expanded, ingredients]);
 
-  // Edamam gives calories for the whole recipe, not for one serving.
-  const caloriesText =
-    calories !== undefined && servings
-      ? `${Math.round(calories / servings)} calories per serving`
-      : "Calories not available";
+  const facts = [
+    calories_per_serving === null
+      ? "Calories not available"
+      : `${Math.round(calories_per_serving)} calories per serving`,
+  ];
+  if (minutes) facts.push(`${Math.round(minutes)} min`);
 
   return (
-    <div className={`${style.recipe} ${expanded ? style.expanded : ""}`}>
-      <h1>{title}</h1>
+    <article className={`${style.recipe} ${expanded ? style.expanded : ""}`}>
+      {meal && <p className={style.meal}>{meal}</p>}
+      <h2>{title}</h2>
       <ol ref={listRef}>
         {ingredients.map((ingredient, index) => (
-          <li key={index}>{ingredient.text}</li>
+          <li key={index}>{ingredient}</li>
         ))}
       </ol>
       {listIsCut && (
@@ -48,19 +50,31 @@ const Recipe = ({ title, calories, servings, image, ingredients, source, url }: 
             : `Show all ${ingredients.length} ingredients`}
         </button>
       )}
-      <p className={style.calories}>{caloriesText}</p>
-      <img className={style.image} src={image} alt={title} />
+      <p className={style.facts}>{facts.join(" · ")}</p>
+      <img className={style.image} src={image ?? placeholder} alt={image ? title : ""} />
       {/^https?:\/\//.test(url ?? "") && (
         <a
           className={style.source}
-          href={url}
+          href={url ?? undefined}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Full recipe at {source || "the original site"}
+          Full recipe at {publisher || "the original site"}
         </a>
       )}
-    </div>
+      {checks.length > 0 && (
+        <details className={style.checks}>
+          <summary>Why this fits</summary>
+          <ul>
+            {checks.map((check) => (
+              <li key={check.filter}>
+                <strong>{check.filter.replaceAll("_", " ")}</strong>: {check.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </article>
   );
 };
 

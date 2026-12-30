@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "types": "npx --yes --package @hey-api/openapi-ts@0.99.0 --package typescript@5.9.3 openapi-ts -i openapi.json -o src/api-types -p @hey-api/typescript"
   },
   "dependencies": {
     "react": "^19.3.1",

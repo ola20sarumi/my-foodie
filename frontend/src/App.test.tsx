@@ -1,112 +1,168 @@
-import { render, fireEvent } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import App from "./App";
-import type { RecipesResponse } from "./types";
-
-const recipe = (id: number, label: string, ingredient: string) => ({
-  recipe: {
-    uri: `recipe_${id}`,
-    label,
-    calories: 1001,
-    servings: 2,
-    image: `${id}.jpg`,
-    ingredients: [{ text: ingredient }],
-  },
-});
-
-// Two chicken recipes share a title, as happens in real API results.
-const results: Record<string, RecipesResponse["hits"]> = {
-  chicken: [
-    recipe(1, "Teriyaki Chicken", "2 chicken thighs"),
-    recipe(2, "Teriyaki Chicken", "1 whole chicken"),
-  ],
-  pasta: [recipe(3, "Homemade Pasta", "2 cups flour")],
-};
+import { plan, plannedRecipe } from "./testPlan";
 
 const fetchMock = vi.fn();
 
+const answer = (status: number, body: unknown) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status }));
+
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const tick = (label: string) => fireEvent.click(screen.getByLabelText(label));
+const submit = () => fireEvent.click(screen.getByText("Make my plan"));
+const sentFilters = () => JSON.parse(fetchMock.mock.lastCall?.[1].body);
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  fetchMock.mockReset().mockImplementation((url: string) => {
-    const query = new URL(url, "http://localhost").searchParams.get("q");
-    return Promise.resolve({
-      ok: true,
-      json: () => Promise.resolve({ hits: results[query ?? ""] ?? [] }),
-    });
-  });
+  fetchMock.mockReset().mockImplementation(() => answer(200, plan()));
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("shows chicken recipes when the app opens", async () => {
-  const { findAllByText, getAllByAltText, getAllByText, getByText } = render(<App />);
+test("waits for the user before searching", () => {
+  render(<App />);
 
-  expect(await findAllByText("Teriyaki Chicken")).toHaveLength(2);
-  expect(getByText("2 chicken thighs")).toBeInTheDocument();
-  expect(getAllByText("501 calories per serving")).toHaveLength(2);
-  expect(getAllByAltText("Teriyaki Chicken")).toHaveLength(2);
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test("replaces the old recipes with the new search results", async () => {
-  const { findAllByText, findByText, getByRole, getByText, queryByText } = render(
-    <App />
-  );
-  await findAllByText("Teriyaki Chicken");
+test("sends every filter to the backend", async () => {
+  render(<App />);
+  type("Dish or ingredient", " mac & cheese, leeks ,");
+  type("Recipes", "3");
+  tick("dinner");
+  tick("breakfast");
+  tick("vegetarian");
+  tick("peanut");
+  tick("tree nut");
+  type("Ingredients to avoid", "mushrooms");
+  type("Most minutes", "30");
+  type("Most calories per serving", "600");
+  type("Least protein per serving (g)", "20");
+  tick("middle eastern");
+  submit();
+  await screen.findByText("Soup");
 
-  fireEvent.change(getByRole("textbox"), { target: { value: "pasta" } });
-  fireEvent.click(getByText("Search"));
-
-  expect(await findByText("Homemade Pasta")).toBeInTheDocument();
-  expect(getByText("2 cups flour")).toBeInTheDocument();
-  expect(queryByText("Teriyaki Chicken")).not.toBeInTheDocument();
-  expect(getByRole("textbox")).toHaveValue("");
-});
-
-test("shows a message when recipes can't be loaded", async () => {
-  fetchMock.mockResolvedValue({ ok: false, status: 502 });
-  const { findByText } = render(<App />);
-
-  expect(await findByText(/couldn't be loaded/)).toBeInTheDocument();
-});
-
-test("shows a loading message until recipes arrive", async () => {
-  const { findAllByText, getByText, queryByText } = render(<App />);
-
-  expect(getByText("Loading recipes…")).toBeInTheDocument();
-  await findAllByText("Teriyaki Chicken");
-  expect(queryByText("Loading recipes…")).not.toBeInTheDocument();
-});
-
-test("says so when nothing is found", async () => {
-  fetchMock.mockResolvedValue({
-    ok: true,
-    json: () => Promise.resolve({ hits: [] }),
+  expect(fetchMock.mock.lastCall?.[0]).toBe("/api/plans");
+  expect(sentFilters()).toEqual({
+    search_terms: ["mac & cheese", "leeks"],
+    recipe_count: 3,
+    meals: ["breakfast", "dinner"],
+    diets: ["vegetarian"],
+    allergens: ["peanut", "tree nut"],
+    excluded_ingredients: ["mushrooms"],
+    max_calories_per_serving: 600,
+    min_protein_per_serving_g: 20,
+    max_minutes: 30,
+    cuisines: ["middle eastern"],
   });
-  const { findByText } = render(<App />);
-
-  expect(await findByText('No recipes found for "chicken".')).toBeInTheDocument();
 });
 
-test("sends special characters in a search correctly", async () => {
-  const { findAllByText, findByText, getByRole, getByText } = render(<App />);
-  await findAllByText("Teriyaki Chicken");
+test("sends empty filters as no preference", async () => {
+  render(<App />);
+  submit();
+  await screen.findByText("Soup");
 
-  fireEvent.change(getByRole("textbox"), { target: { value: "mac & cheese" } });
-  fireEvent.click(getByText("Search"));
-
-  await findByText('No recipes found for "mac & cheese".');
-  expect(fetchMock).toHaveBeenLastCalledWith(
-    "/api/recipes?q=mac%20%26%20cheese"
-  );
+  expect(sentFilters()).toEqual({
+    search_terms: [],
+    recipe_count: 4,
+    meals: [],
+    diets: [],
+    allergens: [],
+    excluded_ingredients: [],
+    max_calories_per_serving: null,
+    min_protein_per_serving_g: null,
+    max_minutes: null,
+    cuisines: [],
+  });
 });
 
-test("shows the Edamam credit", async () => {
-  const { findAllByText, getByAltText } = render(<App />);
-  await findAllByText("Teriyaki Chicken");
+test("clears the filters", async () => {
+  render(<App />);
+  tick("peanut");
+  type("Most minutes", "30");
+  fireEvent.click(screen.getByText("Clear"));
+  submit();
+  await screen.findByText("Soup");
 
-  expect(getByAltText("Powered by Edamam").closest("a")).toHaveAttribute(
-    "href",
-    "https://developer.edamam.com"
+  expect(sentFilters()).toMatchObject({ allergens: [], max_minutes: null });
+});
+
+test("shows a loading message until the plan arrives", async () => {
+  render(<App />);
+  submit();
+
+  expect(screen.getByText("Making your plan…")).toBeInTheDocument();
+  await screen.findByText("Soup");
+  expect(screen.queryByText("Making your plan…")).not.toBeInTheDocument();
+});
+
+test("shows the backend's messages, such as the allergy warning", async () => {
+  fetchMock.mockImplementation(() =>
+    answer(200, plan({ recipes: [], messages: ["No recipes fit.", "Read the packaging."] }))
   );
+  render(<App />);
+  submit();
+
+  expect(await screen.findByText("No recipes fit.")).toBeInTheDocument();
+  expect(screen.getByText("Read the packaging.")).toBeInTheDocument();
+});
+
+test("says when the recipes are invented, without crediting Edamam", async () => {
+  render(<App />);
+  submit();
+
+  expect(await screen.findByText(/recipes are invented/)).toBeInTheDocument();
+  expect(screen.queryByAltText("Powered by Edamam")).toBeNull();
+});
+
+test("credits Edamam for its recipes", async () => {
+  fetchMock.mockImplementation(() => answer(200, plan({ source: "edamam" })));
+  render(<App />);
+  submit();
+
+  const badge = await screen.findByAltText("Powered by Edamam");
+  expect(badge.closest("a")).toHaveAttribute("href", "https://developer.edamam.com");
+  expect(screen.queryByText(/recipes are invented/)).toBeNull();
+});
+
+test.each([
+  ["the backend's own message", () => answer(503, { detail: "Please wait." }), "Please wait."],
+  ["refused filters", () => answer(422, { detail: [] }), /weren't accepted/],
+  ["an unexpected failure", () => answer(500, { detail: "secret" }), /couldn't be made/],
+  [
+    "a failure that isn't JSON",
+    () => Promise.resolve(new Response("<html>", { status: 502 })),
+    /couldn't be made/,
+  ],
+  ["no connection", () => Promise.reject(new TypeError("offline")), /couldn't be made/],
+  [
+    "a plan that can't be read",
+    () => Promise.resolve(new Response("<html>")),
+    /something went wrong/,
+  ],
+])("explains %s", async (_name, reply, message) => {
+  fetchMock.mockImplementation(reply);
+  render(<App />);
+  submit();
+
+  expect(await screen.findByText(message)).toBeInTheDocument();
+});
+
+test("ignores a slow plan when a newer one was asked for", async () => {
+  const replies: ((response: Response) => void)[] = [];
+  fetchMock.mockImplementation(() => new Promise((resolve) => replies.push(resolve)));
+  render(<App />);
+  submit();
+  submit();
+
+  const titled = (title: string) =>
+    new Response(JSON.stringify(plan({ recipes: [plannedRecipe({ recipe: { title } })] })));
+  await act(async () => replies[1]?.(titled("New")));
+  await act(async () => replies[0]?.(titled("Old")));
+
+  expect(screen.getByText("New")).toBeInTheDocument();
+  expect(screen.queryByText("Old")).toBeNull();
 });

@@ -1,95 +1,74 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import { getPlan, PlanError } from "./api";
+import type { Filters, Plan } from "./api-types";
+import FilterForm from "./FilterForm";
 import Recipe from "./Recipe";
-import type { RecipesResponse } from "./types";
 import edamamBadge from "./edamam-badge.svg";
 
+type State =
+  | { name: "start" }
+  | { name: "loading" }
+  | { name: "failed"; message: string }
+  | { name: "ready"; plan: Plan };
+
 function App() {
-  const [recipes, setRecipes] = useState<RecipesResponse["hits"]>([]);
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState(`chicken`);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<State>({ name: "start" });
+  const request = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    let ignore = false;
+  useEffect(() => () => request.current?.abort(), []);
 
-    const getRecipes = async () => {
-      setLoading(true);
-      setRecipes([]);
-      setMessage("");
-      try {
-        const response = await fetch(
-          `/api/recipes?q=${encodeURIComponent(query)}`
-        );
-        if (!response.ok) throw new Error("Request failed");
-        const data: RecipesResponse = await response.json();
-        if (ignore) return;
-        setRecipes(data.hits);
-        setMessage(data.hits.length ? "" : `No recipes found for "${query}".`);
-      } catch {
-        if (ignore) return;
-        setMessage("Sorry, recipes couldn't be loaded. Please try again later.");
-      }
-      setLoading(false);
-    };
-
-    getRecipes();
-
-    // Ignore a slow response if a newer search has started.
-    return () => {
-      ignore = true;
-    };
-  }, [query]);
-
-  const updateSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
+  const makePlan = async (filters: Filters) => {
+    // A newer request replaces an older one that is still running.
+    request.current?.abort();
+    const current = new AbortController();
+    request.current = current;
+    setState({ name: "loading" });
+    let next: State;
+    try {
+      next = { name: "ready", plan: await getPlan(filters, current.signal) };
+    } catch (error) {
+      const message =
+        error instanceof PlanError ? error.message : "Sorry, something went wrong.";
+      next = { name: "failed", message };
+    }
+    if (!current.signal.aborted) setState(next);
   };
 
-  const getSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!search.trim()) return;
-    setQuery(search.trim());
-    setSearch(``);
-  };
+  const plan = state.name === "ready" ? state.plan : null;
+
   return (
     <div className="App">
-      <form onSubmit={getSearch} className="search-form">
-        <input
-          className="search-bar"
-          type="text"
-          value={search}
-          onChange={updateSearch}
-          maxLength={100}
-        />
-        <button className="search-button" type="submit">
-          Search
-        </button>
-      </form>
-      <div className="credit">
-        <a href="https://developer.edamam.com">
-          <img src={edamamBadge} alt="Powered by Edamam" width="200" />
-        </a>
-      </div>
-      <div role="status">
-        {(loading || message) && (
-          <p className="message">{loading ? "Loading recipes…" : message}</p>
+      <header className="header">
+        <h1>My Foodie</h1>
+      </header>
+      <main>
+        <FilterForm onSubmit={makePlan} />
+        <div role="status">
+          {state.name === "loading" && <p className="message">Making your plan…</p>}
+          {state.name === "failed" && <p className="message">{state.message}</p>}
+          {plan?.messages.map((message) => (
+            <p className="message" key={message}>
+              {message}
+            </p>
+          ))}
+          {plan?.source === "demo" && (
+            <p className="message">Demo data: these recipes are invented.</p>
+          )}
+        </div>
+        {plan?.source === "edamam" && (
+          <div className="credit">
+            <a href="https://developer.edamam.com">
+              <img src={edamamBadge} alt="Powered by Edamam" width="200" />
+            </a>
+          </div>
         )}
-      </div>
-      <div className="recipes">
-        {recipes.map((recipe) => (
-          <Recipe
-            key={recipe.recipe.uri}
-            title={recipe.recipe.label}
-            calories={recipe.recipe.calories}
-            servings={recipe.recipe.servings}
-            image={recipe.recipe.image}
-            source={recipe.recipe.source}
-            url={recipe.recipe.url}
-            ingredients={recipe.recipe.ingredients}
-          />
-        ))}
-      </div>
+        <div className="recipes">
+          {plan?.recipes.map((planned) => (
+            <Recipe key={planned.recipe.id} {...planned} />
+          ))}
+        </div>
+      </main>
     </div>
   );
 }
