@@ -1,5 +1,5 @@
 import React from "react";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import Recipe from "./Recipe";
 
 const show = (props) =>
@@ -32,4 +32,21 @@ test("ignores links that aren't web addresses", () => {
   const { queryByRole } = show({ source: "Bad", url: "javascript:alert(1)" });
 
   expect(queryByRole("link")).toBeNull();
+});
+
+test("opens and closes an ingredient list that doesn't fit", () => {
+  const height = jest
+    .spyOn(Element.prototype, "scrollHeight", "get")
+    .mockReturnValue(500);
+  const { getByText } = show({ ingredients: [{ text: "salt" }, { text: "rice" }] });
+
+  fireEvent.click(getByText("Show all 2 ingredients"));
+  expect(getByText("Show fewer ingredients")).toHaveAttribute(
+    "aria-expanded",
+    "true"
+  );
+  fireEvent.click(getByText("Show fewer ingredients"));
+  expect(getByText("Show all 2 ingredients")).toBeInTheDocument();
+
+  height.mockRestore();
 });
