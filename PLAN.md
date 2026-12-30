@@ -1,6 +1,6 @@
 # Plan: My Foodie as an AI meal-planning assistant
 
-Status: Phase 1 is merged. Phase 2 is finished on the branch `phase-2-vite-typescript`. Phases 3 to 9 are proposals. External facts were checked on 30 December 2026.
+Status: Phases 1 and 2 are merged. Phase 3 is finished on the branch `phase-3-backend-planner`. Phases 4 to 9 are proposals. External facts were checked on 30 December 2026.
 
 ## 1. What we are building
 
@@ -195,7 +195,7 @@ First commit only moves files into `frontend/` with `git mv`. Later commits swap
 **Done when:** the app behaves the same, type checking passes and the Phase 1 tests pass on Vitest.
 **Interview point:** separating moves from edits lets `git log --follow` trace files back to 2020. TypeScript also catches the `calorories` typo that hid calories from 2020 to 2026.
 
-### Phase 3: Backend, demo data, checker and planner
+### Phase 3: Backend, demo data, checker and planner (done)
 
 FastAPI with demo recipes only. No external calls and no LLM.
 
