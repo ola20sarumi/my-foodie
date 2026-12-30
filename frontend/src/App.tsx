@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import "./App.css";
 import Recipe from "./Recipe";
+import type { RecipesResponse } from "./types";
 import edamamBadge from "./edamam-badge.svg";
 
 function App() {
-  const [recipes, setRecipes] = useState([]);
+  const [recipes, setRecipes] = useState<RecipesResponse["hits"]>([]);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(`chicken`);
   const [message, setMessage] = useState("");
@@ -22,7 +23,7 @@ function App() {
           `/api/recipes?q=${encodeURIComponent(query)}`
         );
         if (!response.ok) throw new Error("Request failed");
-        const data = await response.json();
+        const data: RecipesResponse = await response.json();
         if (ignore) return;
         setRecipes(data.hits);
         setMessage(data.hits.length ? "" : `No recipes found for "${query}".`);
@@ -41,11 +42,11 @@ function App() {
     };
   }, [query]);
 
-  const updateSearch = (e) => {
+  const updateSearch = (e: ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
   };
 
-  const getSearch = (e) => {
+  const getSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!search.trim()) return;
     setQuery(search.trim());
@@ -59,7 +60,7 @@ function App() {
           type="text"
           value={search}
           onChange={updateSearch}
-          maxLength="100"
+          maxLength={100}
         />
         <button className="search-button" type="submit">
           Search

@@ -1,8 +1,8 @@
-import React from "react";
+import type { ComponentProps } from "react";
 import { fireEvent, render } from "@testing-library/react";
 import Recipe from "./Recipe";
 
-const show = (props) =>
+const show = (props: Partial<ComponentProps<typeof Recipe>>) =>
   render(
     <Recipe title="Soup" image="soup.jpg" ingredients={[]} {...props} />
   );

@@ -1,9 +1,10 @@
-import { defineConfig, loadEnv } from "vite";
+import { loadEnv, type Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 // Used only by `npm run dev`: runs the server function locally at the same
 // address it has when deployed.
-const localApi = () => ({
+const localApi = (): Plugin => ({
   name: "local-api",
   configureServer(server) {
     // The keys stay in this Node process. Vite only puts variables that start
@@ -12,7 +13,7 @@ const localApi = () => ({
 
     server.middlewares.use("/api/recipes", async (req, res) => {
       const { handler } = await import("./netlify/functions/recipes.mjs");
-      const { searchParams } = new URL(req.url, "http://localhost");
+      const { searchParams } = new URL(req.url ?? "/", "http://localhost");
       const result = await handler({
         httpMethod: req.method,
         queryStringParameters: Object.fromEntries(searchParams),
