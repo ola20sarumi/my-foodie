@@ -1,68 +1,62 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# My Foodie
 
-## Available Scripts
+A recipe search app built with React. Type in an ingredient or a dish, and it shows matching recipes with their ingredients, calories and a photo, using the [Edamam Recipe Search API](https://developer.edamam.com/edamam-recipe-api).
 
-In the project directory, you can run:
+![My Foodie showing search results for pasta](docs/screenshot.png)
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Search recipes by ingredient or dish
+- See the ingredient list, total calories and a photo for each recipe
+- Starts with a set of chicken recipes, so there is something to browse right away
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+## Built with
 
-### `npm test`
+- React 16 with hooks (`useState`, `useEffect`)
+- CSS Modules
+- Create React App
+- Jest and React Testing Library
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting started
 
-### `npm run build`
+You need [Node.js](https://nodejs.org) and an Edamam Recipe Search API ID and key.
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. Clone the project and install its dependencies:
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+   ```bash
+   git clone https://github.com/ola20sarumi/my-foodie.git
+   cd my-foodie
+   npm ci
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+2. Copy `.env.example` to a new file called `.env`, and fill in your Edamam ID and key.
 
-### `npm run eject`
+3. Start the app:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+   ```bash
+   npm start
+   ```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+   It opens at http://localhost:3000.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+**On Node 17 or newer**, this version of Create React App needs an extra setting before `npm start` or `npm run build`:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+```bash
+# macOS, Linux or Git Bash
+export NODE_OPTIONS=--openssl-legacy-provider
 
-## Learn More
+# Windows PowerShell
+$env:NODE_OPTIONS="--openssl-legacy-provider"
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Tests
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+npm test
+```
 
-### Code Splitting
+The tests use a fake API response, so they don't need an API key.
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
+## A note on the API key
 
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+`.env` keeps the key out of the repository, but Create React App still includes it in the built JavaScript. A public deployment should call Edamam through a small server function that holds the key.
