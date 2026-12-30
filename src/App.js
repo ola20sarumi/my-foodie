@@ -7,11 +7,15 @@ function App() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(`chicken`);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let ignore = false;
 
     const getRecipes = async () => {
+      setLoading(true);
+      setRecipes([]);
+      setMessage("");
       try {
         const response = await fetch(
           `/api/recipes?q=${encodeURIComponent(query)}`
@@ -23,9 +27,9 @@ function App() {
         setMessage(data.hits.length ? "" : `No recipes found for "${query}".`);
       } catch (error) {
         if (ignore) return;
-        setRecipes([]);
         setMessage("Sorry, recipes couldn't be loaded. Please try again later.");
       }
+      setLoading(false);
     };
 
     getRecipes();
@@ -60,11 +64,11 @@ function App() {
           Search
         </button>
       </form>
-      {message && (
-        <p className="message" role="status">
-          {message}
-        </p>
-      )}
+      <div role="status">
+        {(loading || message) && (
+          <p className="message">{loading ? "Loading recipes…" : message}</p>
+        )}
+      </div>
       <div className="recipes">
         {recipes.map((recipe) => (
           <Recipe
