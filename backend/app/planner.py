@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from app.checker import check_recipe, passes
 from app.ingredients import find, normalise
 from app.models import Check, Filters, Meal, Plan, PlannedRecipe, Recipe, RemovedBy
+from app.settings import SourceName
 
 DEFAULT_RECIPE_COUNT = 4
 
@@ -15,7 +16,9 @@ ALLERGY_WARNING = (
 )
 
 
-def build_plan(candidates: Iterable[Recipe], filters: Filters, source: str) -> Plan:
+def build_plan(
+    candidates: Iterable[Recipe], filters: Filters, source: SourceName
+) -> Plan:
     unique = _without_repeats(candidates)
     accepted: list[tuple[Recipe, list[Check]]] = []
     removed: Counter[str] = Counter()
@@ -110,9 +113,9 @@ def _messages(
             message = "No recipes fit."
         if removed_by:
             top = removed_by[0]
+            name = top.filter.replace("_", " ")
             message += (
-                f' The filter that ruled out the most was "{top.filter}"'
-                f" ({top.recipes})."
+                f' The filter that ruled out the most was "{name}" ({top.recipes}).'
             )
         messages.append(message)
     if filters.allergens:

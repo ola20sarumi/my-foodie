@@ -11,6 +11,8 @@ from pydantic import (
     StringConstraints,
 )
 
+from app.settings import SourceName
+
 
 class Meal(StrEnum):
     BREAKFAST = "breakfast"
@@ -109,6 +111,10 @@ class Recipe(BaseModel):
     diets: list[Diet]
     free_from: list[Allergen]
     ingredients: list[str]
+    # For showing the recipe and crediting where it came from.
+    image: str | None = None
+    publisher: str | None = None
+    url: str | None = None
 
     @property
     def calories_per_serving(self) -> float | None:
@@ -152,7 +158,7 @@ class RemovedBy(BaseModel):
 
 
 class Plan(BaseModel):
-    source: str
+    source: SourceName
     requested: int
     recipes: list[PlannedRecipe]
     candidates_checked: int

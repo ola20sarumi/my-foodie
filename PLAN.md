@@ -1,6 +1,6 @@
 # Plan: My Foodie as an AI meal-planning assistant
 
-Status: Phases 1 and 2 are merged. Phase 3 is finished on the branch `phase-3-backend-planner`. Phases 4 to 9 are proposals. External facts were checked on 30 December 2026.
+Status: Phases 1 to 3 are merged. Phase 4 is finished on the branch `phase-4-edamam-and-form`. Phases 5 to 9 are proposals. External facts were checked on 30 December 2026.
 
 ## 1. What we are building
 
@@ -202,12 +202,16 @@ FastAPI with demo recipes only. No external calls and no LLM.
 **Done when:** pytest covers each filter's pass, fail, unknown and exact-limit cases, and every trap recipe is caught.
 **Interview point:** the most important logic comes first, and is tested without a network.
 
-### Phase 4: Edamam and the new screen
+### Phase 4: Edamam and the new screen (done)
 
 Add the Edamam source with timeouts, error handling and a limit of 8 calls per minute, below Basic's 10. Connect the filter form. Remove the Netlify function.
 
 **Done when:** faked responses cover timeouts, rate limits, bad keys and malformed data, and a test proves keys never reach replies or logs.
-**Interview point:** Edamam takes the key in the URL, and the `httpx` library logs full URLs at INFO level. We turn that off and test it.
+**Interview point:** Edamam's examples put the key in the URL, and the `httpx2` library logs full URLs at INFO level. Edamam also accepts the key in a header, so we use that. The key can't leak from a URL it was never in.
+
+**Learned from a few real requests:** calorie and protein ranges are per serving, a time of 0 means "unknown", and Edamam returned 19.9 g for "at least 20 g" of protein. Its documentation leaves the protein and time points unclear. The last one shows why we check every recipe ourselves.
+
+**Changed:** the app no longer searches when it opens, because Edamam only allows requests that a person makes. `netlify.toml` is gone, because the app now needs the Python backend. Phase 9 chooses a new host.
 
 ### Phase 5: LLM interpreter
 

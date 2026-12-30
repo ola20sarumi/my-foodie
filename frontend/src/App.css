@@ -11,23 +11,19 @@
   );
 }
 
-.search-form {
-  min-height: 10vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.header {
+  padding: 24px 16px;
+  text-align: center;
 }
 
-.search-bar {
-  width: 50%;
-  border: none;
-  padding: 10px;
-}
-.search-button {
-  background: #2f7338;
-  border: none;
-  padding: 10px 20px;
-  color: white;
+/* Dark text on the light side of the background, wherever the heading ends. */
+.header h1 {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: #24592c;
 }
 
 .recipes {
@@ -47,6 +43,6 @@
 }
 
 .credit {
-  padding: 4px 20px;
+  padding: 16px 20px 0;
   text-align: center;
 }
