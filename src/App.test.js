@@ -6,7 +6,8 @@ const recipe = (id, label, ingredient) => ({
   recipe: {
     uri: `recipe_${id}`,
     label,
-    calories: 500.4,
+    calories: 1001,
+    servings: 2,
     image: `${id}.jpg`,
     ingredients: [{ text: ingredient }],
   },
@@ -26,8 +27,9 @@ const originalFetch = global.fetch;
 beforeEach(() => {
   jest.spyOn(console, "log").mockImplementation(() => {});
   global.fetch = jest.fn((url) => {
-    const query = new URL(url).searchParams.get("q");
+    const query = new URL(url, "http://localhost").searchParams.get("q");
     return Promise.resolve({
+      ok: true,
       json: () => Promise.resolve({ hits: results[query] || [] }),
     });
   });
@@ -39,11 +41,12 @@ afterEach(() => {
 });
 
 test("shows chicken recipes when the app opens", async () => {
-  const { findAllByText, getAllByText, getByText } = render(<App />);
+  const { findAllByText, getAllByAltText, getAllByText, getByText } = render(<App />);
 
   expect(await findAllByText("Teriyaki Chicken")).toHaveLength(2);
   expect(getByText("2 chicken thighs")).toBeInTheDocument();
-  expect(getAllByText("500 calories")).toHaveLength(2);
+  expect(getAllByText("501 calories per serving")).toHaveLength(2);
+  expect(getAllByAltText("Teriyaki Chicken")).toHaveLength(2);
 });
 
 test("replaces the old recipes with the new search results", async () => {
@@ -59,4 +62,52 @@ test("replaces the old recipes with the new search results", async () => {
   expect(getByText("2 cups flour")).toBeInTheDocument();
   expect(queryByText("Teriyaki Chicken")).not.toBeInTheDocument();
   expect(getByRole("textbox").value).toBe("");
+});
+
+test("shows a message when recipes can't be loaded", async () => {
+  global.fetch.mockResolvedValue({ ok: false, status: 502 });
+  const { findByText } = render(<App />);
+
+  expect(await findByText(/couldn't be loaded/)).toBeInTheDocument();
+});
+
+test("shows a loading message until recipes arrive", async () => {
+  const { findAllByText, getByText, queryByText } = render(<App />);
+
+  expect(getByText("Loading recipes…")).toBeInTheDocument();
+  await findAllByText("Teriyaki Chicken");
+  expect(queryByText("Loading recipes…")).not.toBeInTheDocument();
+});
+
+test("says so when nothing is found", async () => {
+  global.fetch.mockResolvedValue({
+    ok: true,
+    json: () => Promise.resolve({ hits: [] }),
+  });
+  const { findByText } = render(<App />);
+
+  expect(await findByText('No recipes found for "chicken".')).toBeInTheDocument();
+});
+
+test("sends special characters in a search correctly", async () => {
+  const { findAllByText, findByText, getByRole, getByText } = render(<App />);
+  await findAllByText("Teriyaki Chicken");
+
+  fireEvent.change(getByRole("textbox"), { target: { value: "mac & cheese" } });
+  fireEvent.click(getByText("Search"));
+
+  await findByText('No recipes found for "mac & cheese".');
+  expect(global.fetch).toHaveBeenLastCalledWith(
+    "/api/recipes?q=mac%20%26%20cheese"
+  );
+});
+
+test("shows the Edamam credit", async () => {
+  const { findAllByText, getByAltText } = render(<App />);
+  await findAllByText("Teriyaki Chicken");
+
+  expect(getByAltText("Powered by Edamam").closest("a")).toHaveAttribute(
+    "href",
+    "https://developer.edamam.com"
+  );
 });
