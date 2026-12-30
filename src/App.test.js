@@ -26,7 +26,7 @@ const originalFetch = global.fetch;
 beforeEach(() => {
   jest.spyOn(console, "log").mockImplementation(() => {});
   global.fetch = jest.fn((url) => {
-    const query = new URL(url).searchParams.get("q");
+    const query = new URL(url, "http://localhost").searchParams.get("q");
     return Promise.resolve({
       json: () => Promise.resolve({ hits: results[query] || [] }),
     });
